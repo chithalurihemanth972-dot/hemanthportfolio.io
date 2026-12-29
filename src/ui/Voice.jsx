@@ -27,5 +27,5 @@ export function useVoice() {
 export function Hear({ id, small, className = '' }) {
   const on = useStore((s) => s.voice === id); if (!VOICED[id]) return null
   const press = () => { if (on) return stop(); const s = useStore.getState(); if (s.muted) { heard.add(id); s.setMuted(false) } else live.audio.wake(); setTimeout(() => speak(id), 60) }
-  return <button onClick={press} className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 font-semibold hover:text-ember ${className}`}>{on ? <Square size={16} fill="currentColor" aria-hidden /> : <Volume2 size={19} aria-hidden />}<span className={small ? 'max-md:sr-only' : ''}>{on ? 'Stop' : 'Hear it from me'}</span></button>
+  return <button onClick={press} className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 font-semibold hover:text-ember ${className}`}>{on ? <Square size={16} fill="currentColor" aria-hidden /> : <Volume2 size={19} aria-hidden />}<span className={small ? 'max-md:sr-only' : ''}>{on ? 'Stop' : 'Listen'}</span></button>
 }
