@@ -1,0 +1,101 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-night: #11100f;
+  --color-char: #1f1c1a;
+  --color-ash: #3f3934;
+  --color-dust: #c4bab0;
+  --color-bone: #f7ece1;
+  --color-blood: #c22a41;
+  --color-ember: #ffb25c;
+  --color-rot: #a9c777;
+  --color-paper: #ddd3c2;
+  --color-ink: #2a2230;
+  --color-moss: #45c4b5;
+  --font-sans: 'Overpass Variable', 'Overpass', 'Segoe UI', sans-serif;
+  --font-stencil: 'Big Shoulders Stencil Variable', 'Overpass Variable', sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; background: var(--color-night); color: var(--color-bone); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; overflow-x: hidden; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-bone); outline-offset: 3px; }
+  ::selection { background: var(--color-blood); color: var(--color-bone); }
+}
+
+/* Short laptop screens: everything a size smaller, so pages still fit without scrolling. */
+@media screen and (min-width: 768px) and (max-height: 760px) { html { font-size: 14.5px; } }
+@media screen and (min-width: 768px) and (max-height: 680px) { html { font-size: 13.5px; } }
+
+@utility btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0.55rem 1.15rem 0.45rem; border-radius: 3px;
+  font-weight: 650; line-height: 1.1; transition: background-color 0.15s, border-color 0.15s;
+}
+@utility btn-red { background: var(--color-blood); color: #fff; &:hover { background: #d93a52; } }
+@utility btn-line { border: 1px solid rgb(255 241 228 / 0.4); background: rgb(28 25 23 / 0.5); &:hover { border-color: var(--color-bone); background: rgb(28 25 23 / 0.85); } }
+/* An underline that steps round letters (skip-ink) stalls the 3D world for a quarter of a second the first time it is painted. */
+@utility link { text-decoration: underline; text-underline-offset: 4px; text-decoration-skip-ink: none; text-decoration-color: var(--color-ember); &:hover { color: #fff; } }
+
+.sheet { background: rgb(17 16 15 / 0.93); border-radius: 4px; }
+.scan { accent-color: var(--color-ember); height: 1.75rem; cursor: ew-resize; }
+/* The torch on computers without live 3D: everything outside the beam is darker. */
+.css-torch { position: absolute; inset: 0; background: radial-gradient(circle 30vmin at var(--x, 72%) var(--y, 45%), rgb(255 214 150 / 0.2), rgb(17 16 15 / 0.5) 100%); }
+
+/* Lens falloff and grain: done in CSS because a post-processing pass costs far more on weak GPUs. */
+.lens { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 50% 45%, transparent 50%, rgb(8 6 5 / 0.72) 100%); }
+/* Blood at the edges when one of them is close. Never quite zero: painting it for the first time mid-walk is a visible jerk. */
+.danger { position: absolute; inset: 0; pointer-events: none; opacity: 0.01; background: radial-gradient(ellipse 75% 78% at 50% 50%, transparent 52%, rgb(140 10 24 / 0.22) 74%, rgb(140 10 24 / 0.72) 100%); }
+
+/* The text waits until the walk to a new page is nearly over. A paper is pulled off the board. */
+/* Looking round: the words step aside while the view is being dragged. */
+.look { touch-action: none; }
+.look main { transition: opacity 0.2s; }
+.looking, .looking * { cursor: grabbing !important; user-select: none; }
+.look header > div { transition: background-color 0.2s; }
+.around .look > :not(header), .around .look nav, .around .look header > div > :not(.eye) { opacity: 0; visibility: hidden; pointer-events: none; }
+.around .look header > div { background: none; }
+.around .eye { background: rgb(17 16 15 / 0.6); border-radius: 999px; color: var(--color-ember); }
+.around .eye span { display: none; }
+.page-in { animation: page-in 0.25s 0.2s backwards; }
+@keyframes page-in { from { opacity: 0; visibility: hidden; } }
+.paper-in { animation: paper-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* The name of a place lands like a stamp. */
+.stamp { animation: stamp 0.26s cubic-bezier(0.2, 0.9, 0.3, 1); transform-origin: left bottom; }
+@keyframes stamp { from { transform: scale(1.12); opacity: 0; } }
+/* A word that leads to a project, tied with red string */
+.string { font-weight: 700; text-decoration: underline; text-decoration-color: #b3202c; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.string:hover { background: #b3202c; color: #fff; }
+.tag { transform-origin: 50% 0; transition: transform 0.2s; }
+.tag:hover { transform: rotate(5deg); }
+.tag-on { animation: swing 1.3s ease-out; }
+@keyframes swing { 0% { transform: rotate(14deg); } 25% { transform: rotate(-10deg); } 50% { transform: rotate(6deg); } 75% { transform: rotate(-3deg); } }
+@keyframes paper-in { from { transform: translateX(-5.5rem) rotate(-5deg); opacity: 0; } }
+
+.scan-line { animation: scan 3.6s ease-in-out infinite alternate; }
+@keyframes scan { to { transform: translateY(122px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .scan-line { animation: none; }
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; }
+}
+
+@media print {
+  @page { margin: 11mm 13mm; }
+  html, body { background: #fff; }
+  .no-print { display: none !important; }
+}
+
+@keyframes still-in { from { opacity: 0; } }
+.still-in { animation: still-in 0.6s ease-out; }
+
+/* The landing. The two words leave a gap where Hemanth stands; on a phone they are stacked above him. The 3D title (world/Title.jsx) uses the same numbers. */
+.poster { --x: 30vw; --y: 62vh; }
+.poster-title { position: absolute; inset: 0; display: grid; align-content: start; padding-top: 13svh; justify-items: center; font-family: var(--font-stencil); font-weight: 900; text-transform: uppercase; white-space: nowrap; color: var(--color-bone); font-size: 22.6vw; line-height: 0.84; }
+.beam { -webkit-mask-image: radial-gradient(circle 40vmin at var(--x) var(--y), #000 45%, rgb(0 0 0 / 0.5) 72%, transparent 100%); mask-image: radial-gradient(circle 40vmin at var(--x) var(--y), #000 45%, rgb(0 0 0 / 0.5) 72%, transparent 100%); }
+@media (min-width: 768px) {
+  .poster-title { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20vh; justify-items: start; align-content: center; padding: 0 0 8vh; font-size: min(calc((92vw - 20vh) / 7.05), 27vh); }
+  .poster-title > span { translate: -0.355em 0; }
+}
